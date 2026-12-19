@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abyss Relay · Submarine arcade</title>
+<style>/*STYLE*/</style>
+</head>
+<body data-view="home">
+<!--LOBBY-->
+<div class="wrap">
+<header>
+ <div class="brand"><svg width="48" height="48" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M3 17h8v-5h5V6h10v3h-6v3h9v3h5v4h3v8h-4v3h-7v3H13v-3H8v-4H3v4H0V14h3z" fill="#ffc14e"/><path d="M21 17h8v2h2v7h-2v2h-8v-2h-2v-7h2z" fill="#112136"/><path d="M22 19h6v2h-3v3h-3z" fill="#7cf9e3"/><path d="M8 18h3v6H8zm5 0h3v6h-3z" fill="#673e29"/></svg><h1>ABYSS <i>RELAY</i></h1></div>
+ <div class="switches"><button id="gameView">Play</button><button id="labView">AI lab</button><button id="homeBtn" onclick="document.getElementById('toHome').click()">Home</button></div>
+ <nav><button id="audio">Sound off</button><button id="usb">Controller</button><button id="guide">How to play</button></nav>
+</header>
+<main>
+ <section class="console">
+  <div id="maps" class="tabs"></div>
+  <div class="cabinet">
+   <div class="hud">
+    <div><small>Coins</small><span id="coins"></span></div>
+    <div><small>Moves</small><b id="moves"></b> <em>/ 96</em></div>
+    <div><small>Reward</small><b id="score">0</b></div>
+    <div><small>Your best</small><b id="best">—</b></div>
+   </div>
+   <div class="sea">
+    <canvas id="ocean" width="600" height="360" aria-label="Underwater coin course. Pilot the submarine with the arrows or the direction controls."></canvas>
+    <div class="end" id="end" hidden><small id="eyebrow"></small><h2 id="verdict"></h2><p id="endInfo"></p><div class="row"><button class="mint" id="again">Retry</button><button id="review">Watch replay</button><button id="next">Next course</button></div></div>
+   </div>
+   <div class="comms"><span class="pulse"></span><span id="notice" aria-live="polite"></span></div>
+  </div>
+  <div class="steer"><div class="row" id="directions">
+    <button aria-label="Left" data-a="3">←</button><button aria-label="Up" data-a="1">↑</button><button aria-label="Down" data-a="2">↓</button><button aria-label="Right" data-a="0">→</button><button data-a="4">Hold</button>
+   </div><button id="restart">Restart <kbd>R</kbd></button>
+   <label><input type="checkbox" id="ghost"> Race AI</label>
+   <label><input type="checkbox" id="grid"> Grid</label>
+   <label><input type="checkbox" id="trail" checked> Trail</label></div>
+  <div id="pace" hidden></div>
+  <div id="quick"><small>Autopilot</small><select id="quickPolicy" aria-label="Choose an autopilot"></select><button class="mint" id="quickRun">Run agent</button><button id="quickLab">Inspect</button></div>
+  <div class="rec">
+   <div class="row"><b>Flight recorder</b><small id="frame"></small><button id="live">Return to live</button><button id="save">Save run</button></div>
+   <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Inspect a move">
+   <div class="caption" id="record"></div>
+  </div>
+ </section>
+ <aside>
+  <div class="card helm">
+   <div class="row split"><small class="teal">Autopilot</small><span id="who"></span></div>
+   <select id="policy" aria-label="Policy to inspect">
+    <option value="q">Q-learning</option><option value="dyna">Dyna-Q</option><option value="vi">Value iteration</option><option value="deep">Double DQN</option>
+   </select>
+   <div class="caption" id="meta"></div>
+   <div class="row run"><button id="auto" class="mint">Run agent</button><button id="single">Step</button><select id="speed" aria-label="Agent speed"><option value="500">1×</option><option value="230">2×</option><option value="120">4×</option></select></div>
+   <div class="row split"><h2>Action values</h2><span class="mono" id="sid"></span></div>
+   <div id="bars"></div>
+   <div class="caption" id="inspect"></div>
+  </div>
+  <section class="card math">
+   <div class="row split"><small class="teal">Bellman lab</small><button id="explain">Explain</button></div>
+   <h3 id="action"></h3>
+   <div id="equation"></div>
+   <label>Practice step size α <output id="stepVal"></output><input id="step" type="range" min="0" max="1" value="0.24" step="0.01"></label>
+   <div class="caption" id="hypothesis"></div>
+  </section>
+ </aside>
+</main>
+<section class="card research">
+ <div class="row split"><div><small class="teal">Experiment station</small><h2>Which pilot reaches the dock?</h2></div><button id="learn">Study the algorithms</button></div>
+ <div class="settings">
+  <label>Training moves<select id="budget"><option value="0">0 · cold start</option><option value="2000">2,000</option><option value="10000">10,000</option><option value="25000">25,000</option><option value="50000" selected>50,000</option><option value="100000">100,000</option></select></label>
+  <label>Seed<input type="number" min="1" max="999999" value="17" id="seed"></label>
+  <label>Discount γ<select id="gamma"><option value="0">0.00</option><option value=".75">0.75</option><option value=".96" selected>0.96</option><option value=".99">0.99</option></select></label>
+  <label>Planning steps<select id="plans"><option>0</option><option>2</option><option selected>10</option><option>25</option></select></label>
+  <button id="train" class="mint">Train &amp; compare</button>
+ </div>
+ <div class="caption" id="config"></div>
+ <div class="scroll"><table><thead><tr><th>Pilot</th><th>Source</th><th>Training moves</th><th>Result</th><th>Moves</th><th>Return G</th></tr></thead><tbody id="summary"></tbody></table></div>
+ <div class="caption">Each result is one greedy run from the course start. Double DQN uses its own frozen checkpoint at γ = 0.96. Return G uses each pilot’s training discount. Compare runs at the same γ.</div>
+ <details><summary>Inspect real and simulated training updates</summary><div id="backups"></div></details>
+</section>
+<footer><span>ABYSS RELAY &nbsp; / &nbsp; 01</span><span>WASD or arrows · Space to hold · P to pause the agent</span></footer>
+</div>
+<dialog id="info"><div class="row split"><small class="teal">Field manual</small><button id="close">Close</button></div><div id="copy"></div></dialog>
+<script>/*ENGINE*/</script><script>/*SONAR*/</script><script>const WEIGHTS=/*WEIGHTS*/;</script><script>/*RADIO*/</script><script>/*PILOT*/</script>
+<script>/*POSTER*/</script><script>/*VIEWS*/</script>
+</body></html>
